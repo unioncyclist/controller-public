@@ -1,0 +1,229 @@
+<UserControl x:Class="K87SPanel.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,22,26,24">
+            <TextBlock Text="设置" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+
+            <!-- presence -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="无人判定" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="70" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="PresenceSlider" Minimum="1" Maximum="600" VerticalAlignment="Center"
+                                ValueChanged="OnPresenceChanged" />
+                        <TextBlock x:Name="PresenceValue" Grid.Column="1" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- keyboard -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <CheckBox x:Name="SyncSwitch" Style="{StaticResource Switch}" Content="键盘随屏幕熄灭 / 恢复"
+                              Checked="OnSyncChanged" Unchecked="OnSyncChanged" />
+                    <CheckBox x:Name="KeepAwakeSwitch" Style="{StaticResource Switch}" Content="有人时阻止自动熄屏"
+                              Margin="0,8,0,0" Checked="OnKeepAwakeChanged" Unchecked="OnKeepAwakeChanged"
+                              ToolTip="由人在传感器驱动：有人在就不让 Windows 空闲熄屏（不注入键鼠，游戏模式自动让位）" />
+                    <CheckBox x:Name="ConnectPresetSwitch" Style="{StaticResource Switch}" Content="连接键盘时写入常用预设"
+                              Margin="0,8,0,0" Checked="OnConnectPresetChanged" Unchecked="OnConnectPresetChanged" />
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="90" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="熄屏后延迟写键盘（秒）" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="ScreenOffDelayBox" Grid.Column="1" LostFocus="OnScreenOffDelayChanged"
+                                 ToolTip="0 = 立即写；默认 5 秒，给 USB/待机切换留出冷却时间" />
+                    </Grid>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="主灯效" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="MainEffectCombo" Grid.Column="1" Margin="0,0,16,0" DisplayMemberPath="Label"
+                                  SelectionChanged="OnPresetChanged" />
+                        <TextBlock Text="侧灯效" Grid.Column="2" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="SideEffectCombo" Grid.Column="3" DisplayMemberPath="Label" SelectionChanged="OnPresetChanged" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="主亮度" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <Slider x:Name="MainBrightnessSlider" Grid.Column="1" Margin="0,0,16,0" Minimum="0" Maximum="100"
+                                ValueChanged="OnPresetChanged" />
+                        <TextBlock Text="侧亮度" Grid.Column="2" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <Slider x:Name="SideBrightnessSlider" Grid.Column="3" Minimum="0" Maximum="100"
+                                ValueChanged="OnPresetChanged" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="主速度" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <Slider x:Name="MainSpeedSlider" Grid.Column="1" Margin="0,0,16,0" Minimum="0" Maximum="4"
+                                ValueChanged="OnPresetChanged" />
+                        <TextBlock Text="侧速度" Grid.Column="2" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <Slider x:Name="SideSpeedSlider" Grid.Column="3" Minimum="0" Maximum="4"
+                                ValueChanged="OnPresetChanged" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="主方向" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="MainDirectionCombo" Grid.Column="1" Margin="0,0,16,0" DisplayMemberPath="Label"
+                                  SelectionChanged="OnPresetChanged" />
+                        <TextBlock Text="主颜色" Grid.Column="2" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="MainColorBox" Grid.Column="3" LostFocus="OnColorChanged"
+                                 ToolTip="留空表示不指定；格式 #rrggbb" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="从当前键盘读取" Click="OnReadKeyboard" />
+                        <TextBlock x:Name="KeyboardReadStatus" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- short names -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="音频输出设备的 4 位短名" FontWeight="SemiBold" />
+                        <Button Content="刷新设备" HorizontalAlignment="Right" Click="OnRefreshDevices" />
+                    </Grid>
+                    <ItemsControl x:Name="ShortNameList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBox Grid.Column="1" Text="{Binding Short, Mode=TwoWay}"
+                                             LostFocus="OnShortNameChanged" MaxLength="4" FontFamily="{StaticResource MonoFont}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- game mode -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="游戏模式抑制" FontWeight="SemiBold" />
+                    <WrapPanel>
+                        <CheckBox x:Name="SuppressKeyboardSwitch" Style="{StaticResource Switch}" Content="不写键盘"
+                                  Margin="0,0,24,8" Checked="OnGameOptionChanged" Unchecked="OnGameOptionChanged" />
+                        <CheckBox x:Name="SuppressDpmsSwitch" Style="{StaticResource Switch}" Content="不熄屏"
+                                  Margin="0,0,24,8" Checked="OnGameOptionChanged" Unchecked="OnGameOptionChanged" />
+                        <CheckBox x:Name="SuppressHidSwitch" Style="{StaticResource Switch}" Content="不发 HID"
+                                  Margin="0,0,24,8" Checked="OnGameOptionChanged" Unchecked="OnGameOptionChanged" />
+                        <CheckBox x:Name="KeepPanelSwitch" Style="{StaticResource Switch}" Content="面板保持点亮"
+                                  Margin="0,0,24,8" Checked="OnGameOptionChanged" Unchecked="OnGameOptionChanged" />
+                        <CheckBox x:Name="SuppressKeepAwakeSwitch" Style="{StaticResource Switch}" Content="不用人保持亮屏"
+                                  Margin="0,0,24,8" Checked="OnGameOptionChanged" Unchecked="OnGameOptionChanged" />
+                    </WrapPanel>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="90" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="进入游戏延迟（秒）" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="EnableDelayBox" Grid.Column="1" LostFocus="OnGameDelayChanged" />
+                        <TextBlock Grid.Column="2" Text="退出游戏延迟（秒）" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="DisableDelayBox" Grid.Column="3" LostFocus="OnGameDelayChanged" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- startup -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="启动与托盘" FontWeight="SemiBold" />
+                    <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Content="开机自启（登录后静默进托盘）"
+                              Margin="0,10,0,8" Checked="OnAutostartChanged" Unchecked="OnAutostartChanged" />
+                    <CheckBox x:Name="LaunchMinimizedSwitch" Style="{StaticResource Switch}" Content="启动时最小化到托盘"
+                              Checked="OnLaunchMinimizedChanged" Unchecked="OnLaunchMinimizedChanged" />
+                </StackPanel>
+            </Border>
+
+            <!-- connection -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="连接" FontWeight="SemiBold" />
+                    <Grid Margin="0,10,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="面板串口" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="PortCombo" Grid.Column="1" Margin="0,0,10,0" SelectionChanged="OnPortChanged" />
+                        <Button Grid.Column="2" Content="刷新" Click="OnRefreshPorts" />
+                    </Grid>
+                    <Grid Margin="0,4,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="k87s.py 路径" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="ServiceScriptBox" Grid.Column="1" LostFocus="OnServicePathChanged" />
+                    </Grid>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Python 路径" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <TextBox x:Name="PythonPathBox" Grid.Column="1" LostFocus="OnServicePathChanged" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- tests -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="测试" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="关屏" Click="OnTestScreenOff" Margin="0,0,8,0"
+                                ToolTip="请求 Windows 关闭显示器；这台笔记本上软件点不亮屏幕，请用真实鼠标/键盘唤醒。" />
+                        <Button Content="关闭键盘" Click="OnTestKeyboardOff" Margin="0,0,8,0" />
+                        <Button Content="恢复键盘" Click="OnTestRestore" Margin="0,0,8,0" />
+                        <Button Content="打开日志目录" Click="OnOpenLogs" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="PageStatus" Style="{StaticResource Caption}" Margin="2,12,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

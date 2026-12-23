@@ -1,0 +1,74 @@
+# 厂商手册/工具包不入库
+/规格书/
+
+# 第三方工具：LibreHardwareMonitor（仅本机使用，二进制包不入库）
+/tools/LibreHardwareMonitor/
+
+# 网页驱动缓存与 CubeProgrammer 日志（不随公开仓库分发）
+/tools/web_oracle/cache/
+/Program/**/programmer_log/
+/Program/programmer_log/
+
+# Python 运行时生成
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 服务运行时生成（journal / 会话快照 / 凭据）
+/logs/
+/session-backup.json
+/token
+/client.json
+
+# 沙箱化测试临时目录
+/.tmp/
+*.tmp
+
+# STM32CubeIDE 工程：工作区状态与构建产物不入库（工程本身入库，可直接 Build）
+/Program/**/.metadata/
+/Program/.metadata/
+/Program/**/Debug/
+/Program/Debug/
+/Program/**/Release/
+/Program/Release/
+/Program/**/*.o
+/Program/**/*.d
+/Program/**/*.su
+/Program/**/*.elf
+/Program/**/*.map
+/Program/**/*.list
+
+# 编辑器 / 操作系统
+.vscode/
+.idea/
+.vs/
+*.swp
+*.suo
+*.user
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 抓包、串口/二进制产物与测试结果
+*.pcap*
+*.har
+*.elf
+*.map
+*.bin
+*.hex
+*.pdb
+TestResults/
+
+# 凭据与本地环境文件
+.env*
+*.pem
+*.key
+
+# .NET 构建产物（C# 面板应用）
+/K87SPanel/**/bin/
+/K87SPanel/**/obj/
+/K87SPanel/dist/

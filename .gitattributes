@@ -1,0 +1,23 @@
+# 本仓库按字节原样存储，不做换行归一化（保留 CRLF 夹具与 .ioc）
+* -text
+
+# 明确标记二进制资源，避免 diff/merge 尝试
+*.pcapng binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.PDF binary
+*.stl binary
+*.STL binary
+*.SLDPRT binary
+*.SLDASM binary
+*.SLDDRW binary
+*.3MF binary
+*.zip binary
+*.rar binary
+*.wav binary
+*.bin binary
+*.exe binary
+*.dll binary
