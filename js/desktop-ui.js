@@ -14,9 +14,11 @@ const ICON_SPK_MUTE = `
 export class DesktopUI {
   constructor(state) {
     this.state = state;
+    this._lastEventSig = "";
 
     this.el = {
       statusBadge: document.getElementById("pc-status-badge"),
+      openAudioBtn: document.getElementById("btn-open-audio"),
       appStateText: document.getElementById("app-state-text"),
       dotKbd: document.getElementById("dot-kbd"),
       valKbd: document.getElementById("val-kbd"),
@@ -28,6 +30,7 @@ export class DesktopUI {
       telCpu: document.getElementById("tel-cpu"),
       telGpu: document.getElementById("tel-gpu"),
       telMem: document.getElementById("tel-mem"),
+      eventLog: document.getElementById("pc-event-log"),
 
       flyout: document.getElementById("win-audio-flyout"),
       flyoutClose: document.getElementById("flyout-close"),
@@ -75,6 +78,7 @@ export class DesktopUI {
   }
 
   refreshLang() {
+    this._lastEventSig = "";
     this._buildDeviceList();
     this.render(this.state);
   }
@@ -87,6 +91,7 @@ export class DesktopUI {
       this.state.setVolumeDirect(Number(e.target.value));
     });
     this.el.tbAudioBtn.addEventListener("click", () => this.state.toggleFlyout());
+    this.el.openAudioBtn?.addEventListener("click", () => this.state.toggleFlyout());
   }
 
   _updateClock() {
@@ -96,15 +101,43 @@ export class DesktopUI {
     this.el.tbClock.textContent = `${hh}:${mm}`;
   }
 
+  _renderEvents(events) {
+    if (!this.el.eventLog) return;
+    const lang = getLang();
+    const sig = `${lang}:${events.map((e) => e.time + e.tag + e.zh).join("|")}`;
+    if (sig === this._lastEventSig) return;
+    this._lastEventSig = sig;
+
+    this.el.eventLog.innerHTML = "";
+    events.slice(0, 5).forEach((ev) => {
+      const li = document.createElement("li");
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "ev-time";
+      timeSpan.textContent = ev.time;
+
+      const tagSpan = document.createElement("span");
+      tagSpan.className = "ev-tag";
+      tagSpan.textContent = ev.tag;
+
+      const msgSpan = document.createElement("span");
+      msgSpan.className = "ev-msg";
+      msgSpan.textContent = lang === "zh" ? ev.zh : ev.en;
+
+      li.append(timeSpan, tagSpan, msgSpan);
+      this.el.eventLog.appendChild(li);
+    });
+  }
+
   render(s) {
     const now = performance.now();
     const off = s.screenOff;
 
-    // Top badge
+    // Top bar badge & audio panel button state
     this.el.statusBadge.classList.toggle("is-on", !off);
     this.el.statusBadge.textContent = t(off ? "stage2d.statusOff" : "stage2d.statusOn");
+    this.el.openAudioBtn?.classList.toggle("is-active", s.flyoutOpen && !off);
 
-    // Mini K87SPanel window values
+    // K87S Panel app header state
     if (off) {
       this.el.appStateText.textContent = t("win.sleeping");
     } else if (s.preview) {
@@ -137,7 +170,7 @@ export class DesktopUI {
       this.el.valPresence.textContent = t("countdown.off");
     }
 
-    this.el.valBrightness.textContent = `${s.autoBrightness ? "AUTO" : "MAN"} · ${s.brightness}/10`;
+    this.el.valBrightness.textContent = t("win.briVal", s.autoBrightness, s.brightness);
 
     const tel = s.telemetry;
     this.el.telCpu.textContent =
@@ -145,6 +178,8 @@ export class DesktopUI {
     this.el.telGpu.textContent =
       s.dataMode === 0 ? `${tel.gpuTemp}°C · ${tel.gpuLoad}%` : `${tel.gpuTemp}°C · ${tel.gpuPower}W`;
     this.el.telMem.textContent = `${tel.ram}% / ${tel.vram}%`;
+
+    this._renderEvents(s.events);
 
     // Win11 Audio Flyout
     this.el.flyout.classList.toggle("is-open", s.flyoutOpen && !off);
@@ -162,7 +197,7 @@ export class DesktopUI {
     this.el.flyoutMicText.textContent = t(s.micMuted ? "audio.micMuted" : "audio.micOn");
     this.el.flyoutShortTag.textContent = s.currentDevice.short;
 
-    // Sleep overlay & HID wake banner
+    // Sleep overlay & HID wake toast
     this.el.sleepOverlay.classList.toggle("is-sleeping", off);
     this.el.sleepReason.textContent = t(s.manualOff ? "win.sleepManual" : "win.sleepAuto");
     this.el.hidWakeBanner.classList.toggle("is-show", s.hidWakeUntil > now && !off);

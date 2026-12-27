@@ -1,18 +1,24 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="基于 STM32F103C8T6 的桌面性能监测屏与人在感应联动控制器交互展示：3D 拟真分体外壳、14 段红光数码管、EC11 旋钮、LD2410D 人在感应与 K87S 键盘联动模拟。"
+      content="Desktop Telemetry Panel & Presence Controller — Interactive 3D hardware & PC desktop linkage showcase."
     />
-    <title>Desktop Telemetry Controller | 桌面性能监测屏交互展示</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316294e'/%3E%3Ctext x='16' y='21' font-family='system-ui,sans-serif' font-size='14' font-weight='800' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E" />
+    <title>Desktop Telemetry Panel | 桌面性能监测屏交互演示</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23115ea3'/%3E%3Ctext x='16' y='21' font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='700' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E"
+    />
     <script>
-      if (localStorage.getItem("theme") === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
     </script>
     <script type="importmap">
       {
@@ -26,166 +32,240 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="floating-controls" aria-label="Global controls">
-      <button
-        id="lang-toggle"
-        class="float-btn lang-toggle"
-        type="button"
-        title="Switch language / 切换语言"
-        aria-label="Switch language"
-      >
-        EN
-      </button>
-      <button
-        id="theme-toggle"
-        class="float-btn theme-toggle"
-        type="button"
-        title="Toggle dark/light theme / 切换明暗主题"
-        aria-label="Toggle theme"
-      >
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" />
-          <line x1="12" y1="1" x2="12" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="23" />
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-          <line x1="1" y1="12" x2="3" y2="12" />
-          <line x1="21" y1="12" x2="23" y2="12" />
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-        </svg>
-      </button>
-    </div>
+    <!-- Subtle Fluent 2 Mica Ambient Glow matching unioncyclist.github.io -->
+    <div class="mica" aria-hidden="true"></div>
 
-    <main class="page">
-      <header class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow" data-i18n="hero.eyebrow">OPEN HARDWARE · STM32F103 · USB CDC + HID</p>
-          <h1 data-i18n="hero.title">桌面性能监测屏<br />与人在联动控制器</h1>
-          <p class="subtitle" data-i18n="hero.subtitle">
-            两块 TM1680 红色米字数码管实时显示主机性能，三只滚花铝制 EC11 旋钮与机械按键联动 Windows 音频、屏幕电源与 K87S 键盘灯效。
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#sandbox" data-i18n="hero.ctaDemo">开始交互体验</a>
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/unioncyclist/controller-public"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-i18n="hero.ctaRepo"
-            >查看 GitHub 仓库</a>
-            <a
-              class="btn btn-ghost"
-              href="https://unioncyclist.github.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-i18n="hero.ctaHome"
-            >返回个人主页</a>
-          </div>
-          <ul class="tag-list" aria-label="Key hardware components">
-            <li>STM32F103C8T6</li>
-            <li>2 × TM1680</li>
-            <li>3 × EC11</li>
-            <li>HLK-LD2410D</li>
-            <li>C# WPF</li>
+    <!-- Sticky Fluent 2 Acrylic Top Appbar -->
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="appbar-left">
+          <a
+            class="brand-home"
+            href="https://unioncyclist.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Wu Haoyang Homepage"
+          >
+            <span class="brand-badge">WH</span>
+          </a>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <a class="brand-title" href="#sandbox" data-i18n="nav.project">桌面性能监测屏</a>
+        </div>
+
+        <nav class="appbar-nav" aria-label="Page sections">
+          <a href="#sandbox" class="nav-link is-active" data-i18n="nav.demo">交互演示</a>
+          <a href="#reference" class="nav-link" data-i18n="nav.photos">实物对照</a>
+          <a href="#specs" class="nav-link" data-i18n="nav.specs">规格与开源</a>
+        </nav>
+
+        <div class="appbar-actions">
+          <button
+            id="lang-toggle"
+            class="f-btn f-btn-subtle"
+            type="button"
+            title="Switch language / 切换语言"
+            aria-label="Switch language"
+          >
+            EN
+          </button>
+          <button
+            id="theme-toggle"
+            class="f-btn f-btn-tint"
+            type="button"
+            title="Toggle Light / Dark theme"
+            aria-label="Toggle theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="theme-label">Light</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <!-- Compact Fluent 2 Title Strip (keeps interactive stage immediately above the fold) -->
+      <section class="page-head">
+        <div class="page-head-main">
+          <h1 data-i18n="hero.title">桌面性能监测屏 &amp; 人在联动控制器</h1>
+          <ul class="chip-row" aria-label="Hardware stack">
+            <li>STM32F103</li>
+            <li>TM1680 × 2</li>
+            <li>LD2410D</li>
             <li>K87S HID</li>
           </ul>
         </div>
-        <div class="hero-mark" aria-hidden="true">
-          <span>K87S</span>
-          <small>PANEL</small>
+
+        <div class="page-head-actions">
+          <a
+            class="f-btn f-btn-primary"
+            href="https://github.com/unioncyclist/controller-public"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span data-i18n="hero.ctaRepo">GitHub</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a
+            class="f-btn f-btn-outline"
+            href="https://unioncyclist.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="hero.ctaHome">个人主页</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
-      </header>
+      </section>
 
-      <div class="page-body">
-        <!-- Interactive Sandbox -->
-        <section id="sandbox" class="sandbox-section">
-          <div class="section-head">
-            <h2 class="section-title" data-i18n="sandbox.title">三端联动交互沙盒</h2>
-            <p class="section-note" data-i18n="sandbox.simNotice">
-              纯浏览器交互模拟：加载了仓库内真实分体式外壳 STL（前面板上下半 + 背板）与固件状态机逻辑，无需连接硬件即可体验。
-            </p>
-          </div>
-
-          <div class="stage-grid">
-            <!-- Left: Realistic 3D Desk Stage -->
-            <div class="stage-card stage-3d">
-              <div class="stage-card-bar">
-                <span class="stage-label" data-i18n="stage3d.label">3D 硬件台面 · 监测屏 + K87S 键盘</span>
-                <div class="stage-mini-actions">
-                  <button id="btn-labels" class="pill-btn" type="button" data-i18n="stage3d.labels">标注</button>
-                  <button id="btn-sound" class="pill-btn" type="button" data-i18n="stage3d.soundOff">音效: 关</button>
-                  <button id="btn-reset-view" class="pill-btn" type="button" data-i18n="stage3d.resetView">重置视角</button>
-                </div>
+      <!-- Hero-Scale Interactive Stage -->
+      <section id="sandbox" class="sandbox-section" aria-label="Interactive hardware showcase">
+        <div class="stage-grid">
+          <!-- Left: 3D Realistic Hardware Desk Stage -->
+          <div class="stage-card stage-3d">
+            <div class="stage-bar">
+              <div class="stage-bar-left">
+                <span class="stage-title" data-i18n="stage3d.label">3D 硬件台面</span>
+                <span id="hover-status" class="hover-status" data-i18n="stage3d.idleHint">拖拽背景旋转 · 滚轮/拖动旋钮 · 点击键帽</span>
               </div>
-
-              <div id="scene-container" class="scene-container">
-                <canvas id="scene-canvas" aria-label="Interactive 3D hardware desk controller"></canvas>
-
-                <div id="scene-loading" class="scene-loading">
-                  <span class="spinner" aria-hidden="true"></span>
-                  <span data-i18n="stage3d.loading">正在加载分体式外壳 STL 模型…</span>
-                </div>
-
-                <!-- Optional projected 3D callouts -->
-                <div id="callout-layer" class="callout-layer is-hidden" aria-hidden="true"></div>
-
-                <div class="scene-hint" data-i18n="stage3d.hint">
-                  空白处拖拽微转视角 · 旋钮上拖拽/滚轮旋转、点击按压 · 直接点击白色键帽
-                </div>
-
-                <div id="link-pulse" class="link-pulse" aria-live="polite"></div>
-              </div>
-
-              <!-- Quick direct-control strip matching physical hardware -->
-              <div class="hardware-quickbar" aria-label="Hardware quick controls">
-                <div class="qb-group">
-                  <span class="qb-title" data-i18n="qb.knobs">EC11 旋钮（左 → 右）</span>
-                  <div class="qb-items">
-                    <div class="qb-chip">
-                      <button type="button" id="qb-e3-dec" aria-label="Previous audio device">−</button>
-                      <button type="button" id="qb-b3" class="qb-main" data-i18n="qb.e3b3">E3 设备 / B3 闭麦</button>
-                      <button type="button" id="qb-e3-inc" aria-label="Next audio device">+</button>
-                    </div>
-                    <div class="qb-chip">
-                      <button type="button" id="qb-e2-dec" aria-label="Volume down">−</button>
-                      <button type="button" id="qb-b1" class="qb-main" data-i18n="qb.e2b1">E2 音量 / B1 静音</button>
-                      <button type="button" id="qb-e2-inc" aria-label="Volume up">+</button>
-                    </div>
-                    <div class="qb-chip">
-                      <button type="button" id="qb-e1-dec" aria-label="Brightness down">−</button>
-                      <button type="button" id="qb-b2" class="qb-main" data-i18n="qb.e1b2">E1 亮度 / B2 自动</button>
-                      <button type="button" id="qb-e1-inc" aria-label="Brightness up">+</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="qb-group">
-                  <span class="qb-title" data-i18n="qb.keys">机械按键（上 → 下）</span>
-                  <div class="qb-items">
-                    <button type="button" id="qb-b6" class="qb-key" data-i18n="qb.b6">🔥 B6 手动息屏</button>
-                    <button type="button" id="qb-b5" class="qb-key" data-i18n="qb.b5">科 B5 自动息屏</button>
-                    <button type="button" id="qb-b4" class="qb-key" data-i18n="qb.b4">大 B4 功耗/占用</button>
-                  </div>
-                </div>
+              <div class="stage-toolbar">
+                <button id="btn-labels" class="tool-btn" type="button" data-i18n="stage3d.labels">显示标注</button>
+                <button id="btn-reset-view" class="tool-btn" type="button" data-i18n="stage3d.resetView">重置视角</button>
               </div>
             </div>
 
-            <!-- Right: Crisp 2D PC Monitor (Win11 style) -->
-            <div class="stage-card stage-2d">
-              <div class="stage-card-bar">
-                <span class="stage-label" data-i18n="stage2d.label">2D 电脑屏幕 · Win11 实时联动</span>
-                <span id="pc-status-badge" class="status-badge is-on" data-i18n="stage2d.statusOn">显示器亮起</span>
+            <div id="scene-container" class="scene-container">
+              <canvas id="scene-canvas" aria-label="Interactive 3D hardware desk controller"></canvas>
+
+              <div id="scene-loading" class="scene-loading">
+                <span class="spinner" aria-hidden="true"></span>
+                <span data-i18n="stage3d.loading">加载 3D 外壳模型中…</span>
               </div>
 
+              <!-- Projected 3D Callouts -->
+              <div id="callout-layer" class="callout-layer is-hidden" aria-hidden="true"></div>
+
+              <!-- Live Link Feedback Pill -->
+              <div id="link-pulse" class="link-pulse" aria-live="polite"></div>
+
+              <!-- Dynamic Hover Tooltip for 3D Knobs & Keys -->
+              <div id="scene-tooltip" class="scene-tooltip" aria-hidden="true"></div>
+            </div>
+
+            <!-- Intuitive Plain-Language Control Deck -->
+            <div class="control-deck" aria-label="Hardware controls">
+              <div class="deck-group deck-knobs">
+                <div class="knob-pad">
+                  <div class="pad-head">
+                    <span class="pad-name" data-i18n="ctrl.device">音频输出</span>
+                    <span id="val-chip-device" class="pad-val">HEAD</span>
+                  </div>
+                  <div class="pad-btns">
+                    <button type="button" id="qb-e3-dec" class="step-btn" title="Previous output device" aria-label="Previous audio device">‹</button>
+                    <button type="button" id="qb-b3" class="press-btn" data-i18n="ctrl.micToggle">麦克风开关</button>
+                    <button type="button" id="qb-e3-inc" class="step-btn" title="Next output device" aria-label="Next audio device">›</button>
+                  </div>
+                </div>
+
+                <div class="knob-pad">
+                  <div class="pad-head">
+                    <span class="pad-name" data-i18n="ctrl.volume">系统音量</span>
+                    <span id="val-chip-volume" class="pad-val">56%</span>
+                  </div>
+                  <div class="pad-btns">
+                    <button type="button" id="qb-e2-dec" class="step-btn" title="Volume down" aria-label="Volume down">−</button>
+                    <button type="button" id="qb-b1" class="press-btn" data-i18n="ctrl.muteToggle">静音</button>
+                    <button type="button" id="qb-e2-inc" class="step-btn" title="Volume up" aria-label="Volume up">+</button>
+                  </div>
+                </div>
+
+                <div class="knob-pad">
+                  <div class="pad-head">
+                    <span class="pad-name" data-i18n="ctrl.brightness">面板亮度</span>
+                    <span id="val-chip-brightness" class="pad-val">自动 7</span>
+                  </div>
+                  <div class="pad-btns">
+                    <button type="button" id="qb-e1-dec" class="step-btn" title="Brightness down" aria-label="Brightness down">−</button>
+                    <button type="button" id="qb-b2" class="press-btn" data-i18n="ctrl.autoBriToggle">自动调光</button>
+                    <button type="button" id="qb-e1-inc" class="step-btn" title="Brightness up" aria-label="Brightness up">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="deck-group deck-keys">
+                <button type="button" id="qb-b6" class="key-pad">
+                  <span class="cap-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                      <line x1="12" y1="2" x2="12" y2="12" />
+                    </svg>
+                  </span>
+                  <span class="key-meta">
+                    <strong data-i18n="ctrl.manualSleep">立即息屏</strong>
+                    <small id="state-chip-b6" data-i18n="ctrl.stateAwake">亮屏中</small>
+                  </span>
+                </button>
+
+                <button type="button" id="qb-b5" class="key-pad">
+                  <span class="cap-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a10 10 0 0 1 10 10" />
+                      <path d="M12 6a6 6 0 0 1 6 6" />
+                      <circle cx="12" cy="12" r="2" />
+                      <path d="M12 22a10 10 0 0 1-10-10" />
+                    </svg>
+                  </span>
+                  <span class="key-meta">
+                    <strong data-i18n="ctrl.autoSleep">无人自动息屏</strong>
+                    <small id="state-chip-b5" data-i18n="ctrl.stateOn">已开启</small>
+                  </span>
+                </button>
+
+                <button type="button" id="qb-b4" class="key-pad">
+                  <span class="cap-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="17 1 21 5 17 9" />
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                      <polyline points="7 23 3 19 7 15" />
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                    </svg>
+                  </span>
+                  <span class="key-meta">
+                    <strong data-i18n="ctrl.dataMode">功耗 / 占用率</strong>
+                    <small id="state-chip-b4" data-i18n="ctrl.modePower">当前: 功耗 W</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Large Crisp 2D PC Monitor (Desktop Live Sync) -->
+          <div class="stage-card stage-2d">
+            <div class="stage-bar">
+              <div class="stage-bar-left">
+                <span class="stage-title" data-i18n="stage2d.label">电脑实时联动</span>
+              </div>
+              <div class="stage-toolbar">
+                <button id="btn-open-audio" class="tool-btn" type="button" data-i18n="stage2d.audioBtn">声音面板</button>
+                <span id="pc-status-badge" class="status-badge is-on" data-i18n="stage2d.statusOn">显示器亮起</span>
+              </div>
+            </div>
+
+            <div class="monitor-wrap">
               <div class="monitor-bezel">
                 <div id="pc-screen" class="pc-screen">
-                  <!-- Simulated Win11 Desktop Wallpaper -->
                   <div class="win11-wallpaper" aria-hidden="true"></div>
 
-                  <!-- Mini K87SPanel status window -->
+                  <!-- Authentic Fluent 2 K87S Panel Desktop Window -->
                   <div class="panel-app">
                     <div class="panel-app-titlebar">
                       <div class="panel-app-brand">
@@ -197,25 +277,38 @@
                     </div>
 
                     <div class="panel-app-body">
-                      <div class="app-row">
-                        <span class="dot is-ok" id="dot-kbd"></span>
-                        <span class="app-row-key" data-i18n="win.kbd">K87S 键盘灯光</span>
-                        <span class="app-row-val" id="val-kbd">亮 · 冰蓝联动</span>
-                      </div>
-                      <div class="app-row">
-                        <span class="dot is-ok" id="dot-display"></span>
-                        <span class="app-row-key" data-i18n="win.display">显示器 / 息屏</span>
-                        <span class="app-row-val" id="val-display">亮 · 保持亮屏</span>
-                      </div>
-                      <div class="app-row">
-                        <span class="dot is-ok" id="dot-presence"></span>
-                        <span class="app-row-key" data-i18n="win.presence">LD2410D 人在</span>
-                        <span class="app-row-val" id="val-presence">有人</span>
-                      </div>
-                      <div class="app-row">
-                        <span class="dot is-ok"></span>
-                        <span class="app-row-key" data-i18n="win.brightness">TM1680 亮度</span>
-                        <span class="app-row-val" id="val-brightness">AUTO · 5/10</span>
+                      <div class="app-status-grid">
+                        <div class="app-tile">
+                          <div class="app-tile-head">
+                            <span class="dot is-ok" id="dot-kbd"></span>
+                            <span class="app-row-key" data-i18n="win.kbd">K87S 键盘灯</span>
+                          </div>
+                          <span class="app-row-val" id="val-kbd">亮 · 冰蓝联动</span>
+                        </div>
+
+                        <div class="app-tile">
+                          <div class="app-tile-head">
+                            <span class="dot is-ok" id="dot-display"></span>
+                            <span class="app-row-key" data-i18n="win.display">显示器联动</span>
+                          </div>
+                          <span class="app-row-val" id="val-display">亮 · 自动息屏开</span>
+                        </div>
+
+                        <div class="app-tile">
+                          <div class="app-tile-head">
+                            <span class="dot is-ok" id="dot-presence"></span>
+                            <span class="app-row-key" data-i18n="win.presence">人在雷达</span>
+                          </div>
+                          <span class="app-row-val" id="val-presence">有人在座</span>
+                        </div>
+
+                        <div class="app-tile">
+                          <div class="app-tile-head">
+                            <span class="dot is-ok"></span>
+                            <span class="app-row-key" data-i18n="win.brightness">数码管亮度</span>
+                          </div>
+                          <span class="app-row-val" id="val-brightness">自动 · 7/10</span>
+                        </div>
                       </div>
 
                       <div class="telemetry-mini">
@@ -232,11 +325,17 @@
                           <strong id="tel-mem">57% / 38%</strong>
                         </div>
                       </div>
+
+                      <!-- Live Event Log mirroring real K87S Panel WPF window -->
+                      <div class="event-log-box">
+                        <div class="event-log-head" data-i18n="win.recentEvents">最近联动事件</div>
+                        <ul id="pc-event-log" class="event-log-list" aria-live="polite"></ul>
+                      </div>
                     </div>
                   </div>
 
-                  <!-- Win11 Audio Settings Flyout (auto-opens on volume / device / mute / mic changes) -->
-                  <div id="win-audio-flyout" class="win-audio-flyout" role="region" aria-label="Windows Audio Settings Flyout">
+                  <!-- PC Audio Settings Flyout -->
+                  <div id="win-audio-flyout" class="win-audio-flyout" role="region" aria-label="PC Audio Settings Flyout">
                     <div class="flyout-head">
                       <span data-i18n="audio.title">声音输出与音量</span>
                       <button id="flyout-close" class="flyout-close" type="button" aria-label="Close">×</button>
@@ -268,18 +367,19 @@
                     </div>
                   </div>
 
-                  <!-- Screen-off overlay + HID wake ripple -->
+                  <!-- Screen-off overlay + HID wake toast -->
                   <div id="pc-sleep-overlay" class="pc-sleep-overlay" aria-hidden="true">
-                    <div class="sleep-label" id="sleep-reason-text" data-i18n="win.sleepManual">显示器已熄灭（#S,0）</div>
-                    <div class="sleep-sub" data-i18n="win.sleepSub">等待 LD2410D 有人或手动 B6 唤醒…</div>
+                    <span class="sleep-led" aria-hidden="true"></span>
+                    <div class="sleep-label" id="sleep-reason-text" data-i18n="win.sleepManual">显示器已熄灭</div>
+                    <div class="sleep-sub" data-i18n="win.sleepSub">返回座位或再次点击上键即可唤醒</div>
                   </div>
 
                   <div id="hid-wake-banner" class="hid-wake-banner" aria-live="polite">
                     <span class="wake-cursor" aria-hidden="true"></span>
-                    <span data-i18n="win.hidWake">USB HID 鼠标脉冲唤醒主机显示</span>
+                    <span data-i18n="win.hidWake">USB HID 鼠标微动唤醒显示</span>
                   </div>
 
-                  <!-- Win11 Taskbar -->
+                  <!-- Desktop Taskbar -->
                   <div class="win11-taskbar">
                     <div class="tb-left">
                       <span class="tb-app-hint" id="tb-audio-hint">HEAD · 56%</span>
@@ -290,11 +390,11 @@
                       <span class="tb-dot-app is-active"></span>
                     </div>
                     <div class="tb-right">
-                      <button id="tb-audio-btn" class="tb-tray-btn" type="button" title="Open Windows Audio Flyout">
+                      <button id="tb-audio-btn" class="tb-tray-btn" type="button" title="Open PC Audio Panel">
                         <span id="tb-mic-badge" class="tb-mic-badge">MIC</span>
                         <span id="tb-vol-icon">🔊</span>
                       </button>
-                      <span id="tb-clock" class="tb-clock">23:14</span>
+                      <span id="tb-clock" class="tb-clock">14:50</span>
                     </div>
                   </div>
                 </div>
@@ -302,188 +402,223 @@
               <div class="monitor-stand" aria-hidden="true"></div>
             </div>
           </div>
-
-          <!-- Environment Controls Bar -->
-          <div class="env-bar">
-            <div class="env-item">
-              <div class="env-head">
-                <span class="env-title" data-i18n="env.presence">LD2410D 人在感应（PB1）</span>
-                <span id="presence-countdown" class="env-badge">有人</span>
-              </div>
-              <div class="segmented" role="group" aria-label="Presence sensor simulation">
-                <button type="button" id="btn-present" class="seg-btn is-active" data-i18n="env.present">有人</button>
-                <button type="button" id="btn-absent" class="seg-btn" data-i18n="env.absent">无人（10s 后息屏）</button>
-              </div>
-            </div>
-
-            <div class="env-item env-item-wide">
-              <div class="env-head">
-                <span class="env-title" data-i18n="env.ambient">PA0 环境光模拟（ADC 500..2000）</span>
-                <span id="ambient-readout" class="env-badge">明亮 · r=1100 → 7/10</span>
-              </div>
-              <div class="range-wrap">
-                <span data-i18n="env.dark">暗</span>
-                <input id="ambient-slider" type="range" min="500" max="2000" step="10" value="1100" aria-label="Ambient light ADC value" />
-                <span data-i18n="env.bright">亮</span>
-              </div>
-            </div>
-
-            <div class="env-item">
-              <div class="env-head">
-                <span class="env-title" data-i18n="env.dp">面板左上状态点（DP）</span>
-                <span id="dp-summary" class="env-badge is-mono" data-i18n="env.dpNone">全灭</span>
-              </div>
-              <div class="dp-legend">
-                <span id="dp-ind-manual" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpManual">行1 手动息屏</span></span>
-                <span id="dp-ind-auto" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpAuto">行2 自动关</span></span>
-                <span id="dp-ind-off" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpOff">行3 熄屏</span></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Two-column editorial body matching unioncyclist.github.io -->
-        <div class="content">
-          <div class="col-main">
-            <section>
-              <h2 class="section-title" data-i18n="tour.title">典型交互场景</h2>
-
-              <article class="entry">
-                <h3 data-i18n="tour.s1Title">旋钮调音量 & 切换输出设备</h3>
-                <p class="role">E2 · E3 · B1 · B3 → Core Audio</p>
-                <p data-i18n="tour.s1Body">
-                  旋转 E2 以 2% 步进调节主音量并在显存行叠加显示 2 秒；点击 B1 静音扬声器，显存行常驻 MUTE。旋转 E3 切换输出设备并显示四位短名（如 HEAD / SPKR / HDMI），电脑屏幕同步滑出 Win11 声音设置面板。
-                </p>
-              </article>
-
-              <article class="entry">
-                <h3 data-i18n="tour.s2Title">占用率 ⇄ 功耗切换与 2 秒预览</h3>
-                <p class="role" data-i18n="tour.s2Role">B4（「大」键帽）· 14 段数码管</p>
-                <p data-i18n="tour.s2Body">
-                  按下 B4 后，六格数码管先整屏显示 2 秒目标标签（如 ULT% / POW / RAM / VRAM），随后切换右列 CPU 与 GPU 的数值类型；预览期间再次按下自动忽略，叠加提示暂时让位。
-                </p>
-              </article>
-
-              <article class="entry">
-                <h3 data-i18n="tour.s3Title">人在感应息屏与 USB HID 鼠标唤醒</h3>
-                <p class="role">LD2410D → PB1 · B5（「科」）/ B6（🔥）</p>
-                <p data-i18n="tour.s3Body">
-                  LD2410D 输出无人电平持续达到延时（默认 10 秒）后，面板写入全空白帧并发送 #S,0 熄灭电脑显示器，同时联动 K87S 键盘熄灯；重新感应到人时立刻亮起，并通过 USB HID 鼠标接口发出微动脉冲唤醒主机。
-                </p>
-              </article>
-
-              <article class="entry">
-                <h3 data-i18n="tour.s4Title">PA0 光敏电阻自动 PWM 调光</h3>
-                <p class="role">PA0 / ADC1_IN0 · E1 · B2</p>
-                <p data-i18n="tour.s4Body">
-                  两颗按键之间的细小窗口直接露出光敏电阻，经 EMA 滤波将环境光映射至 1..10 档 TM1680 PWM 亮度。旋转 E1 会自动退出 AUTO 并切为手动档，点击 B2 在 AUTO（显示 AUTO）与 MANUAL 之间切换。
-                </p>
-              </article>
-            </section>
-
-            <section>
-              <h2 class="section-title" data-i18n="arch.title">系统架构与实拍对照</h2>
-
-              <div class="arch-flow" aria-label="Architecture data flow">
-                <div class="arch-node">
-                  <strong>LibreHardwareMonitor</strong>
-                  <span>localhost:8085/data.json</span>
-                </div>
-                <span class="arch-arrow" aria-hidden="true">→</span>
-                <div class="arch-node is-accent">
-                  <strong>K87SPanel (C# WPF)</strong>
-                  <span data-i18n="arch.wpf">Core Audio · DPMS · 游戏检测</span>
-                </div>
-                <span class="arch-arrow" aria-hidden="true">⇄</span>
-                <div class="arch-node">
-                  <strong>STM32F103C8T6</strong>
-                  <span>USB CDC + HID Mouse</span>
-                </div>
-                <span class="arch-arrow" aria-hidden="true">→</span>
-                <div class="arch-node">
-                  <strong>K87S Service (Python)</strong>
-                  <span>127.0.0.1:47322 · HID</span>
-                </div>
-              </div>
-
-              <div class="photo-compare">
-                <figure class="photo-card">
-                  <img src="./assets/images/hardware-demo.jpg" alt="Hardware build photo / 硬件成品实物照片" />
-                  <figcaption data-i18n="arch.capHw">实物成品：分体式 3D 打印外壳、黑色亚克力前窗、滚花铝旋钮与白色球帽按键。</figcaption>
-                </figure>
-                <figure class="photo-card">
-                  <img src="./assets/images/software-interface.png" alt="K87SPanel interface / C# WPF 上位机界面截图" />
-                  <figcaption data-i18n="arch.capSw">C# WPF 上位机：状态总览、串口自动重连、人在与熄屏联动事件日志。</figcaption>
-                </figure>
-              </div>
-            </section>
-          </div>
-
-          <aside class="col-side">
-            <section>
-              <h2 class="section-title" data-i18n="spec.title">按键与硬件规格</h2>
-
-              <details class="entry-fold" open>
-                <summary class="fold-summary">
-                  <span class="fold-title" data-i18n="spec.mappingTitle">旋钮与按键映射</span>
-                  <span class="role" data-i18n="spec.mappingSub">3 × EC11 + 6 × Tactile</span>
-                </summary>
-                <table class="mini-table">
-                  <tbody>
-                    <tr><td><code>E3 / B3</code></td><td data-i18n="spec.e3">输出设备 / 麦克风闭麦</td></tr>
-                    <tr><td><code>E2 / B1</code></td><td data-i18n="spec.e2">主音量 ±2% / 扬声器静音</td></tr>
-                    <tr><td><code>E1 / B2</code></td><td data-i18n="spec.e1">亮度 1..10 / AUTO⇄MAN</td></tr>
-                    <tr><td><code>B6 (🔥)</code></td><td data-i18n="spec.b6">手动息屏开关</td></tr>
-                    <tr><td><code>B5 (科)</code></td><td data-i18n="spec.b5">自动息屏开关（默认开）</td></tr>
-                    <tr><td><code>B4 (大)</code></td><td data-i18n="spec.b4">占用率 ⇄ 功耗（2s 预览）</td></tr>
-                  </tbody>
-                </table>
-              </details>
-
-              <details class="entry-fold">
-                <summary class="fold-summary">
-                  <span class="fold-title" data-i18n="spec.hwTitle">结构与主要器件</span>
-                  <span class="role" data-i18n="spec.hwSub">分体式打印 + 双 TM1680</span>
-                </summary>
-                <ul class="spec-list">
-                  <li data-i18n="spec.hw1">外壳：分体式前面板上下半 + 背板（STEP/STL，CERN-OHL-W-2.0）</li>
-                  <li data-i18n="spec.hw2">透光窗：黑色亚克力（6% 透光率）+ 哑光膜</li>
-                  <li data-i18n="spec.hw3">主控与供电：STM32F103C8T6 + TLV62568（5V→3.3V）</li>
-                  <li data-i18n="spec.hw4">旋钮帽：Ø21.5 × 17 mm 滚花铝合金，6 mm D 型半轴</li>
-                  <li data-i18n="spec.hw5">传感器：HLK-LD2410D（OUT→PB1）与光敏电阻（PA0）</li>
-                </ul>
-              </details>
-
-              <details class="entry-fold">
-                <summary class="fold-summary">
-                  <span class="fold-title" data-i18n="spec.repoTitle">开源资料与许可</span>
-                  <span class="role">MIT · CERN-OHL-W-2.0 · CC BY-SA</span>
-                </summary>
-                <ul class="link-list">
-                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/PCB" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkPcb">PCB/ — 原理图、Gerber、BOM、CPL</a></li>
-                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/%E5%A4%96%E5%A3%B3" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkCase">外壳/ — 分体与一体式 STEP/STL</a></li>
-                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/Program" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkFw">Program/ — STM32F103 固件源码</a></li>
-                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/K87SPanel" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkApp">K87SPanel/ — C# WPF 上位机</a></li>
-                  <li><a href="https://github.com/unioncyclist/controller-public/blob/main/docs/panel-gui.md" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkDocs">docs/ — 协议与控制服务文档</a></li>
-                </ul>
-              </details>
-            </section>
-          </aside>
         </div>
 
-        <footer class="footer">
-          <p data-i18n="footer.disclaimer">
-            本项目为非官方开源个人作品，与 MCHOSE / STMicroelectronics 无官方关联。当前网页为前端交互模拟展示，不访问本机硬件或串口。
-          </p>
-          <p class="footer-meta">
-            <span>Software: MIT</span> ·
-            <span>Hardware: CERN-OHL-W-2.0</span> ·
-            <span>Docs: CC BY-SA 4.0</span> ·
-            <a href="https://github.com/unioncyclist/controller-public" target="_blank" rel="noopener noreferrer">unioncyclist/controller-public</a>
-          </p>
-        </footer>
-      </div>
+        <!-- Environment & Status Indicator Bar -->
+        <div class="env-bar">
+          <div class="env-item">
+            <div class="env-head">
+              <span class="env-title" data-i18n="env.presence">桌面人在感应</span>
+              <span id="presence-countdown" class="env-badge">有人在座</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Presence simulation">
+              <button type="button" id="btn-present" class="seg-btn is-active" data-i18n="env.present">有人在座</button>
+              <button type="button" id="btn-absent" class="seg-btn" data-i18n="env.absent">离开座位（10s 后息屏）</button>
+            </div>
+          </div>
+
+          <div class="env-item">
+            <div class="env-head">
+              <span class="env-title" data-i18n="env.ambient">室内环境光线</span>
+              <span id="ambient-readout" class="env-badge">明亮 · 亮度 7/10</span>
+            </div>
+            <div class="range-wrap">
+              <span data-i18n="env.dark">昏暗</span>
+              <input id="ambient-slider" type="range" min="500" max="2000" step="10" value="1400" aria-label="Ambient room light" />
+              <span data-i18n="env.bright">明亮</span>
+            </div>
+          </div>
+
+          <div class="env-item">
+            <div class="env-head">
+              <span class="env-title" data-i18n="env.dp">数码管右侧状态点</span>
+              <span id="dp-summary" class="env-badge is-mono" data-i18n="env.dpNone">全灭</span>
+            </div>
+            <div class="dp-legend">
+              <span id="dp-ind-manual" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpManual">行1 手动息屏</span></span>
+              <span id="dp-ind-auto" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpAuto">行2 自动关</span></span>
+              <span id="dp-ind-off" class="dp-pill"><i class="dp-dot"></i><span data-i18n="env.dpOff">行3 熄屏</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Build & Host App Visual Reference -->
+      <section id="reference" class="block-section">
+        <div class="sec-head">
+          <span class="sec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="2" />
+              <path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18" />
+            </svg>
+          </span>
+          <h2 data-i18n="ref.title">实物与上位机对照</h2>
+        </div>
+
+        <div class="photo-grid">
+          <figure class="photo-card">
+            <img src="./assets/images/hardware-demo.jpg" alt="Hardware build photo" loading="lazy" />
+            <figcaption data-i18n="ref.capHw">硬件成品：分体式 3D 打印外壳、6% 透光黑亚克力前窗、滚花铝旋钮与机械键帽</figcaption>
+          </figure>
+          <figure class="photo-card">
+            <img src="./assets/images/software-interface.png" alt="K87S Panel WPF interface" loading="lazy" />
+            <figcaption data-i18n="ref.capSw">C# WPF 上位机：设备状态监控、串口重连与人在熄屏事件日志</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Concise Fluent 2 Accordions for Specs & Open Source Links -->
+      <section id="specs" class="block-section">
+        <div class="sec-head">
+          <span class="sec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </span>
+          <h2 data-i18n="spec.title">按键映射与开源资料</h2>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-col">
+            <details class="acc" open>
+              <summary class="acc-head">
+                <div>
+                  <strong data-i18n="spec.mappingTitle">旋钮与按键功能表</strong>
+                  <span class="acc-sub" data-i18n="spec.mappingSub">旋转 / 点击完整对照</span>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </summary>
+              <div class="acc-body">
+                <table class="mini-table">
+                  <tbody>
+                    <tr>
+                      <td data-i18n="spec.k1Name">左旋钮 · 音频输出</td>
+                      <td data-i18n="spec.k1Desc">旋转切设备 / 按下闭麦</td>
+                      <td><code>E3 / B3</code></td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="spec.k2Name">中旋钮 · 系统音量</td>
+                      <td data-i18n="spec.k2Desc">旋转调音量 ±2% / 按下静音</td>
+                      <td><code>E2 / B1</code></td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="spec.k3Name">右旋钮 · 面板亮度</td>
+                      <td data-i18n="spec.k3Desc">旋转调亮度 1–10 / 按下切自动</td>
+                      <td><code>E1 / B2</code></td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="spec.k4Name">上键 · 立即息屏</td>
+                      <td data-i18n="spec.k4Desc">手动熄灭或唤醒屏幕与键盘灯</td>
+                      <td><code>B6</code></td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="spec.k5Name">中键 · 自动息屏</td>
+                      <td data-i18n="spec.k5Desc">开关无人离开 10s 自动息屏</td>
+                      <td><code>B5</code></td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="spec.k6Name">下键 · 功耗/占用</td>
+                      <td data-i18n="spec.k6Desc">2 秒整屏预览后切换 W / %</td>
+                      <td><code>B4</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <details class="acc" open>
+              <summary class="acc-head">
+                <div>
+                  <strong data-i18n="spec.archTitle">系统联动架构</strong>
+                  <span class="acc-sub">LHM → WPF ⇄ STM32 → K87S</span>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </summary>
+              <div class="acc-body">
+                <div class="arch-flow">
+                  <div class="arch-node">
+                    <strong>LibreHardwareMonitor</strong>
+                    <span>localhost:8085</span>
+                  </div>
+                  <div class="arch-node is-accent">
+                    <strong>K87S Panel (WPF)</strong>
+                    <span data-i18n="arch.wpf">Core Audio · DPMS</span>
+                  </div>
+                  <div class="arch-node">
+                    <strong>STM32F103C8T6</strong>
+                    <span>USB CDC + HID Mouse</span>
+                  </div>
+                  <div class="arch-node">
+                    <strong>K87S Service</strong>
+                    <span>127.0.0.1:47322</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="spec-col">
+            <details class="acc" open>
+              <summary class="acc-head">
+                <div>
+                  <strong data-i18n="spec.repoTitle">开源仓库目录</strong>
+                  <span class="acc-sub">MIT · CERN-OHL-W-2.0 · CC BY-SA</span>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </summary>
+              <div class="acc-body">
+                <ul class="link-list">
+                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/PCB" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkPcb">PCB/ — 原理图、Gerber、BOM、CPL ↗</a></li>
+                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/%E5%A4%96%E5%A3%B3" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkCase">外壳/ — 分体与一体式 STEP / STL ↗</a></li>
+                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/Program" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkFw">Program/ — STM32F103 固件源码 ↗</a></li>
+                  <li><a href="https://github.com/unioncyclist/controller-public/tree/main/K87SPanel" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkApp">K87SPanel/ — C# WPF 上位机 ↗</a></li>
+                  <li><a href="https://github.com/unioncyclist/controller-public/blob/main/docs/panel-gui.md" target="_blank" rel="noopener noreferrer" data-i18n="spec.linkDocs">docs/ — 协议与控制服务文档 ↗</a></li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="acc" open>
+              <summary class="acc-head">
+                <div>
+                  <strong data-i18n="spec.hwTitle">核心硬件参数</strong>
+                  <span class="acc-sub">STM32F103 · TM1680 · LD2410D</span>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </summary>
+              <div class="acc-body">
+                <ul class="spec-list">
+                  <li data-i18n="spec.hw1">外壳：分体式前面板上下半 + 背板（3D 打印 STL/STEP）</li>
+                  <li data-i18n="spec.hw2">显示窗：双 TM1680 红光米字管 + 6% 透光黑亚克力哑光膜</li>
+                  <li data-i18n="spec.hw3">主控供电：STM32F103C8T6 + TLV62568 降压（5V → 3.3V）</li>
+                  <li data-i18n="spec.hw4">旋钮：Ø21.5 × 17 mm 滚花铝合金 EC11 编码器 × 3</li>
+                  <li data-i18n="spec.hw5">传感：HLK-LD2410D 毫米波雷达 + 光敏电阻自动调光</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p data-i18n="footer.copy">© 2026 Wu Haoyang · 个人独立开源项目，与任何品牌方无关联，当前页面为纯前端交互演示</p>
+        <div class="footer-links">
+          <a href="https://github.com/unioncyclist/controller-public" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://unioncyclist.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="footer.home">个人主页 ↗</a>
+        </div>
+      </div>
+    </footer>
 
     <script type="module" src="./js/app.js"></script>
   </body>

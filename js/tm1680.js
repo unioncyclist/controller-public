@@ -45,12 +45,10 @@ const GLYPHS = {
   "X": "HJKM",
   "Y": "HJL",
   "Z": "ADJK",
-  "%": "FG1G2JKC", // starburst LED approximation matching real photo
+  "%": "FJCK", // 4 strokes matching real firmware tm1680.c: top-left vertical (F), bottom-right vertical (C), diagonal slash (J+K)
 };
 // Normalize spaces inside glyph definitions
 GLYPHS.Q = "ABCDEFM";
-// Authentic % shape in real photo: angled slash J+K plus corner strokes
-GLYPHS["%"] = "FJCK";
 
 export class TM1680Renderer {
   constructor(width = 1024, height = 858) {
@@ -93,10 +91,10 @@ export class TM1680Renderer {
       case "G2": line(0.57, 0.5, 0.84, 0.5); break;
       case "I": line(0.5, 0.13, 0.5, 0.43); break;
       case "L": line(0.5, 0.57, 0.5, 0.87); break;
-      case "H": line(0.2, 0.15, 0.43, 0.42, t * 0.86); break;
-      case "J": line(0.8, 0.15, 0.57, 0.42, t * 0.86); break;
-      case "K": line(0.2, 0.85, 0.43, 0.58, t * 0.86); break;
-      case "M": line(0.8, 0.85, 0.57, 0.58, t * 0.86); break;
+      case "H": line(0.22, 0.15, 0.44, 0.43, t * 0.9); break;
+      case "J": line(0.78, 0.15, 0.56, 0.43, t * 0.9); break;
+      case "K": line(0.22, 0.85, 0.44, 0.57, t * 0.9); break;
+      case "M": line(0.78, 0.85, 0.56, 0.57, t * 0.9); break;
       case "DP": {
         const [dx, dy] = pt(1.12, 0.91);
         ctx.beginPath();
@@ -140,14 +138,6 @@ export class TM1680Renderer {
         if (active.includes(seg)) {
           this._drawSegment(ctx, seg, x, y, w, h, t);
         }
-      }
-      if (upper === "%") {
-        // Draw two tiny crisp dots at top-left & bottom-right corners for authentic readability
-        const r = t * 0.56;
-        ctx.beginPath();
-        ctx.arc(x + w * 0.22 + 0.025 * w, y + h * 0.24, r, 0, Math.PI * 2);
-        ctx.arc(x + w * 0.78 - 0.025 * w, y + h * 0.76, r, 0, Math.PI * 2);
-        ctx.fill();
       }
       if (dp) {
         this._drawSegment(ctx, "DP", x, y, w, h, t);

@@ -1,7 +1,6 @@
 import { ControllerState } from "./state.js";
 import { DesktopUI } from "./desktop-ui.js";
 import { HardwareScene3D } from "./scene3d.js";
-import { tactileAudio } from "./audio.js";
 import { applyTranslations, getLang, setLang, t } from "./i18n.js";
 
 // Apply initial language translations
@@ -16,20 +15,29 @@ const scene3d = new HardwareScene3D({
   loadingEl: document.getElementById("scene-loading"),
   calloutLayer: document.getElementById("callout-layer"),
   pulseEl: document.getElementById("link-pulse"),
+  tooltipEl: document.getElementById("scene-tooltip"),
+  hoverStatusEl: document.getElementById("hover-status"),
   state,
 });
 
-// Theme toggle (exact localStorage key matching unioncyclist.github.io)
+// Theme toggle matching unioncyclist.github.io (dark default, shared localStorage key "theme")
 const themeBtn = document.getElementById("theme-toggle");
-themeBtn.addEventListener("click", () => {
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  if (isDark) {
-    document.documentElement.removeAttribute("data-theme");
-    localStorage.setItem("theme", "light");
-  } else {
-    document.documentElement.setAttribute("data-theme", "dark");
-    localStorage.setItem("theme", "dark");
+const themeLabel = document.getElementById("theme-label");
+
+function syncThemeLabel() {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  if (themeLabel) {
+    themeLabel.textContent = isLight ? "Dark" : "Light";
   }
+}
+syncThemeLabel();
+
+themeBtn.addEventListener("click", () => {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const next = isLight ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+  syncThemeLabel();
 });
 
 // Language toggle
@@ -41,8 +49,16 @@ langBtn.addEventListener("click", () => {
 window.addEventListener("langchange", () => {
   desktopUI.refreshLang();
   scene3d.refreshLang();
-  syncSoundLabel();
-  syncEnvBar(state);
+  syncControls(state);
+});
+
+// Appbar nav link highlight on click
+const navLinks = document.querySelectorAll(".appbar-nav .nav-link");
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    navLinks.forEach((l) => l.classList.remove("is-active"));
+    link.classList.add("is-active");
+  });
 });
 
 // 3D Stage toolbar
@@ -53,22 +69,11 @@ labelsBtn.addEventListener("click", () => {
   scene3d.setLabelsVisible(next);
 });
 
-const soundBtn = document.getElementById("btn-sound");
-function syncSoundLabel() {
-  soundBtn.textContent = t(tactileAudio.enabled ? "stage3d.soundOn" : "stage3d.soundOff");
-  soundBtn.classList.toggle("is-active", tactileAudio.enabled);
-}
-soundBtn.addEventListener("click", () => {
-  tactileAudio.setEnabled(!tactileAudio.enabled);
-  syncSoundLabel();
-  if (tactileAudio.enabled) tactileAudio.detent(1);
-});
-
 document.getElementById("btn-reset-view").addEventListener("click", () => {
   scene3d.resetView();
 });
 
-// Quick hardware strip bindings
+// Plain-language Control Deck bindings
 document.getElementById("qb-e3-dec").addEventListener("click", () => state.rotateE3(-1));
 document.getElementById("qb-e3-inc").addEventListener("click", () => state.rotateE3(1));
 document.getElementById("qb-b3").addEventListener("click", () => state.pressB3());
@@ -85,7 +90,7 @@ document.getElementById("qb-b6").addEventListener("click", () => state.pressB6()
 document.getElementById("qb-b5").addEventListener("click", () => state.pressB5());
 document.getElementById("qb-b4").addEventListener("click", () => state.pressB4());
 
-// Environment controls
+// Environment & Status controls
 const btnPresent = document.getElementById("btn-present");
 const btnAbsent = document.getElementById("btn-absent");
 const presenceCountdown = document.getElementById("presence-countdown");
@@ -96,20 +101,64 @@ const dpManual = document.getElementById("dp-ind-manual");
 const dpAuto = document.getElementById("dp-ind-auto");
 const dpOff = document.getElementById("dp-ind-off");
 
+const valChipDevice = document.getElementById("val-chip-device");
+const valChipVolume = document.getElementById("val-chip-volume");
+const valChipBrightness = document.getElementById("val-chip-brightness");
+const btnMic = document.getElementById("qb-b3");
+const btnMute = document.getElementById("qb-b1");
+const btnAutoBri = document.getElementById("qb-b2");
+const btnB6 = document.getElementById("qb-b6");
+const btnB5 = document.getElementById("qb-b5");
+const btnB4 = document.getElementById("qb-b4");
+const stateChipB6 = document.getElementById("state-chip-b6");
+const stateChipB5 = document.getElementById("state-chip-b5");
+const stateChipB4 = document.getElementById("state-chip-b4");
+
 btnPresent.addEventListener("click", () => state.setPresence(true));
 btnAbsent.addEventListener("click", () => state.setPresence(false));
 
-// Slider moves left (Dark, ADC 2000) -> right (Bright, ADC 500) to match intuitive dark→bright UX
+// Slider left = Dark (ADC 2000) -> right = Bright (ADC 500)
 ambientSlider.addEventListener("input", (e) => {
   const val = Number(e.target.value);
-  const adc = 2500 - val; // map left=2000 (dark) .. right=500 (bright)
-  state.setAmbientAdc(adc);
+  state.setAmbientAdc(2500 - val);
 });
-// Set initial slider matching state.ambientAdc = 1100
 ambientSlider.value = String(2500 - state.ambientAdc);
 
-function syncEnvBar(s) {
+function syncControls(s) {
   const now = performance.now();
+
+  // Knob pads live values & button states
+  valChipDevice.textContent = s.micMuted ? `${s.currentDevice.short} · MUTE` : s.currentDevice.short;
+  valChipDevice.classList.toggle("is-alert", s.micMuted);
+  btnMic.textContent = t(s.micMuted ? "ctrl.micMuted" : "ctrl.micToggle");
+  btnMic.classList.toggle("is-danger", s.micMuted);
+
+  valChipVolume.textContent = s.spkMuted ? "MUTE" : `${s.volume}%`;
+  valChipVolume.classList.toggle("is-alert", s.spkMuted);
+  btnMute.textContent = t(s.spkMuted ? "ctrl.muted" : "ctrl.muteToggle");
+  btnMute.classList.toggle("is-danger", s.spkMuted);
+
+  valChipBrightness.textContent = s.autoBrightness
+    ? t("ctrl.briAutoVal", s.brightness)
+    : t("ctrl.briManVal", s.brightness);
+  btnAutoBri.textContent = t(s.autoBrightness ? "ctrl.autoBriOn" : "ctrl.autoBriManual");
+  btnAutoBri.classList.toggle("is-active", s.autoBrightness);
+
+  // Key pads live status
+  btnB6.classList.toggle("is-on", s.manualOff);
+  stateChipB6.textContent = t(s.screenOff ? "ctrl.stateSleeping" : "ctrl.stateAwake");
+
+  btnB5.classList.toggle("is-on", s.autoSleep);
+  stateChipB5.textContent = t(s.autoSleep ? "ctrl.stateOn" : "ctrl.stateOff");
+
+  btnB4.classList.toggle("is-on", s.preview);
+  if (s.preview) {
+    stateChipB4.textContent = t("ctrl.modePreview");
+  } else {
+    stateChipB4.textContent = t(s.dataMode === 1 ? "ctrl.modePower" : "ctrl.modeLoad");
+  }
+
+  // Environment bar
   btnPresent.classList.toggle("is-active", s.present);
   btnAbsent.classList.toggle("is-active", !s.present);
 
@@ -131,7 +180,12 @@ function syncEnvBar(s) {
   else if (s.ambientAdc >= 1250) ambKey = "amb.dim";
   else if (s.ambientAdc <= 750) ambKey = "amb.bright";
 
-  ambientReadout.textContent = `${t(ambKey)} · r=${s.ambientAdc} → ${s.brightness}/10`;
+  const pending = s.getAutoBrightPending(now);
+  if (pending) {
+    ambientReadout.textContent = t("amb.settling", t(ambKey), s.brightness, pending.target, pending.remSec);
+  } else {
+    ambientReadout.textContent = t("amb.readout", t(ambKey), s.brightness);
+  }
 
   const [mOff, aOff, scrOff] = s.dpMask;
   dpManual.classList.toggle("is-lit", mOff);
@@ -139,24 +193,18 @@ function syncEnvBar(s) {
   dpOff.classList.toggle("is-lit", scrOff);
   const count = (mOff ? 1 : 0) + (aOff ? 1 : 0) + (scrOff ? 1 : 0);
   dpSummary.textContent = count === 0 ? t("env.dpNone") : `${count} ON`;
-
-  // Highlight quickbar state buttons
-  document.getElementById("qb-b6").classList.toggle("is-on", s.manualOff);
-  document.getElementById("qb-b5").classList.toggle("is-on", !s.autoSleep);
-  document.getElementById("qb-b4").classList.toggle("is-on", s.preview);
 }
 
 // Subscribe all views to state changes
 state.subscribe((s) => {
   desktopUI.render(s);
   scene3d.syncState(s);
-  syncEnvBar(s);
+  syncControls(s);
 });
 
 // Initial render
 desktopUI.render(state);
-syncEnvBar(state);
-syncSoundLabel();
+syncControls(state);
 
 // Animation loop
 let last = performance.now();
