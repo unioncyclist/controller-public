@@ -7,6 +7,8 @@
   <img src="docs/SoftwareInterface.png" alt="WPF 上位机界面" width="48%">
 </p>
 
+**在线交互演示**：[https://unioncyclist.github.io/controller-public/](https://unioncyclist.github.io/controller-public/)（纯前端 3D 外壳、数码管、旋钮/按键与上位机联动模拟，源码位于 [`gh-pages`](https://github.com/unioncyclist/controller-public/tree/gh-pages) 分支）。
+
 ## 架构与数据流
 
 性能数据不由 `K87SPanel` 直接做底层硬件传感器采集：它从 LibreHardwareMonitor 的本地 Web 服务拉取并解析 JSON，再通过 USB CDC 将性能帧和面板协议送到 STM32。可选的 Python 键盘服务由 `K87SPanel` 通过本地 HTTP 调用。
